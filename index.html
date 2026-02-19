@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Биография Дмитрия</title>
+    
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        body { margin: 0; padding: 0; font-family: sans-serif; background-color: #f0f2f5; overflow-x: hidden; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+    </style>
+</head>
+<body>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const ParticleBackground = () => {
+            const canvasRef = React.useRef(null);
+
+            React.useEffect(() => {
+                const canvas = canvasRef.current;
+                const ctx = canvas.getContext('2d');
+                
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                const particlesArray = [];
+                const numberOfParticles = 80;
+                
+                const mouse = { x: null, y: null, radius: 150 };
+
+                window.addEventListener('mousemove', (event) => {
+                    mouse.x = event.x;
+                    mouse.y = event.y;
+                });
+
+                class Particle {
+                    constructor(x, y, directionX, directionY, size, color) {
+                        this.x = x;
+                        this.y = y;
+                        this.directionX = directionX;
+                        this.directionY = directionY;
+                        this.size = size;
+                        this.color = color;
+                    }
+                    draw() {
+                        ctx.beginPath();
+                        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                        ctx.fillStyle = '#0984e3';
+                        ctx.fill();
+                    }
+                    update() {
+                        if (this.x > canvas.width || this.x < 0) this.directionX = -this.directionX;
+                        if (this.y > canvas.height || this.y < 0) this.directionY = -this.directionY;
+
+                        let dx = mouse.x - this.x;
+                        let dy = mouse.y - this.y;
+                        let distance = Math.sqrt(dx*dx + dy*dy);
+                        
+                        if (distance < mouse.radius + this.size){
+                            if (mouse.x < this.x && this.x < canvas.width - this.size * 10) this.x += 3;
+                            if (mouse.x > this.x && this.x > this.size * 10) this.x -= 3;
+                            if (mouse.y < this.y && this.y < canvas.height - this.size * 10) this.y += 3;
+                            if (mouse.y > this.y && this.y > this.size * 10) this.y -= 3;
+                        }
+
+                        this.x += this.directionX;
+                        this.y += this.directionY;
+                        this.draw();
+                    }
+                }
+
+                function init() {
+                    particlesArray.length = 0;
+                    for (let i = 0; i < numberOfParticles; i++) {
+                        let size = (Math.random() * 3) + 1;
+                        let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
+                        let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
+                        let directionX = (Math.random() * 2) - 1;
+                        let directionY = (Math.random() * 2) - 1;
+                        let color = '#0984e3';
+
+                        particlesArray.push(new Particle(x, y, directionX, directionY, size, color));
+                    }
+                }
+
+                function connect() {
+                    let opacityValue = 1;
+                    for (let a = 0; a < particlesArray.length; a++) {
+                        for (let b = a; b < particlesArray.length; b++) {
+                            let distance = ((particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x))
+                            + ((particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y));
+                            
+                            if (distance < (canvas.width/7) * (canvas.height/7)) {
+                                opacityValue = 1 - (distance/20000);
+                                ctx.strokeStyle = 'rgba(9, 132, 227,' + opacityValue + ')';
+                                ctx.lineWidth = 1;
+                                ctx.beginPath();
+                                ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                                ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                                ctx.stroke();
+                            }
+                        }
+                    }
+                }
+
+                function animate() {
+                    requestAnimationFrame(animate);
+                    ctx.clearRect(0,0,innerWidth, innerHeight);
+                    for (let i = 0; i < particlesArray.length; i++) {
+                        particlesArray[i].update();
+                    }
+                    connect();
+                }
+
+                init();
+                animate();
+
+                window.addEventListener('resize', function(){
+                    canvas.width = innerWidth;
+                    canvas.height = innerHeight;
+                    init();
+                });
+            }, []);
+
+            return <canvas ref={canvasRef} style={{
+                position: 'fixed', 
+                top: 0, 
+                left: 0, 
+                width: '100%', 
+                height: '100%', 
+                zIndex: -1,
+                background: '#f0f2f5'
+            }} />;
+        };
+        const Biography = () => {
+            const styles = {
+                container: {
+                    fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+                    maxWidth: '800px',
+                    margin: '0 auto',
+                    padding: '20px',
+                    color: '#333',
+                    lineHeight: '1.6',
+                    minHeight: '100vh',
+                },
+                header: {
+                    textAlign: 'center',
+                    marginBottom: '40px',
+                    padding: '40px 20px',
+                    backgroundColor: 'rgba(45, 52, 54, 0.95)',
+                    color: 'white',
+                    borderRadius: '15px',
+                    boxShadow: '0 8px 32px 0 rgba(31, 38, 135, 0.37)',
+                    backdropFilter: 'blur(4px)',
+                },
+                avatarPlaceholder: {
+                    width: '80px',
+                    height: '80px',
+                    backgroundColor: '#0984e3',
+                    borderRadius: '50%',
+                    margin: '0 auto 15px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '32px',
+                    fontWeight: 'bold',
+                    border: '3px solid white'
+                },
+                name: {
+                    fontSize: '2.5rem',
+                    margin: '0 0 10px 0',
+                },
+                tagline: {
+                    fontSize: '1.1rem',
+                    opacity: '0.9',
+                    fontWeight: '300',
+                },
+                section: {
+                    marginBottom: '40px',
+                    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+                    padding: '25px',
+                    borderRadius: '15px',
+                    boxShadow: '0 4px 15px rgba(0,0,0,0.05)',
+                    backdropFilter: 'blur(5px)',
+                },
+                sectionTitle: {
+                    fontSize: '1.5rem',
+                    borderBottom: '2px solid #0984e3',
+                    paddingBottom: '10px',
+                    marginBottom: '20px',
+                    color: '#2d3436',
+                    marginTop: 0
+                },
+                text: {
+                    fontSize: '1.05rem',
+                    marginBottom: '10px',
+                },
+                projectCard: {
+                    backgroundColor: 'white',
+                    padding: '20px',
+                    borderRadius: '10px',
+                    border: '1px solid #e0e0e0',
+                    boxShadow: '0 4px 6px rgba(0,0,0,0.05)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    transition: 'transform 0.2s',
+                },
+                projectTitle: {
+                    fontSize: '1.25rem',
+                    color: '#2d3436',
+                    margin: '0 0 10px 0',
+                    fontWeight: 'bold'
+                },
+                tag: {
+                    display: 'inline-block',
+                    backgroundColor: '#dfe6e9',
+                    color: '#636e72',
+                    padding: '4px 8px',
+                    borderRadius: '4px',
+                    fontSize: '0.8rem',
+                    marginRight: '5px',
+                    marginTop: '10px'
+                },
+                highlightBox: {
+                    backgroundColor: '#e1f5fe',
+                    padding: '15px',
+                    borderRadius: '8px',
+                    borderLeft: '4px solid #03a9f4',
+                    marginBottom: '10px'
+                },
+                grid: {
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+                    gap: '20px',
+                },
+                hobbyCard: { // Новый стиль для хобби
+                    display: 'flex',
+                    alignItems: 'center',
+                    backgroundColor: 'white',
+                    padding: '15px',
+                    borderRadius: '10px',
+                    marginBottom: '15px',
+                    borderLeft: '5px solid #0984e3',
+                    boxShadow: '0 2px 5px rgba(0,0,0,0.05)'
+                },
+                hobbyEmoji: {
+                    fontSize: '2rem',
+                    marginRight: '15px',
+                    minWidth: '50px',
+                    textAlign: 'center'
+                },
+                skillCard: {
+                    backgroundColor: 'white',
+                    padding: '20px',
+                    borderRadius: '10px',
+                    textAlign: 'center',
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
+                },
+                emoji: {
+                    fontSize: '2.5rem',
+                    display: 'block',
+                    marginBottom: '10px',
+                },
+                skillTitle: {
+                    margin: '10px 0',
+                    fontSize: '1.1rem',
+                    color: '#0984e3',
+                },
+                skillText: {
+                    fontSize: '0.9rem',
+                    color: '#636e72',
+                },
+                footer: {
+                    textAlign: 'center',
+                    marginTop: '40px',
+                    color: '#636e72',
+                    fontSize: '0.9rem',
+                    padding: '20px',
+                },
+            };
+
+            return (
+                <div style={{position: 'relative'}}>
+                <ParticleBackground />
+
+                <div style={styles.container}>
+                    <header style={styles.header}>
+                        <div style={styles.avatarPlaceholder}>Д</div>
+                        <h1 style={styles.name}>Дмитрий</h1>
+                        <p style={styles.tagline}>Студент UTM | Веб-разработчик | 3D-энтузиаст</p>
+                    </header>
+
+                    <main>
+                        <div style={styles.section}>
+                            <h2 style={styles.sectionTitle}>👋 Обо мне</h2>
+                            <p style={styles.text}>
+                                Привет! Мне 20 лет. Я увлеченный программист, который верит, что лучший способ научиться — 
+                                это практика и самостоятельное исследование. Люблю погружаться в сложные задачи 
+                                и постоянно расширять свой стек технологий.
+                            </p>
+                        </div>
+
+                        <div style={styles.section}>
+                            <h2 style={styles.sectionTitle}>🎓 Образование</h2>
+                            <h3 style={{marginTop:0}}>Technical University of Moldova (UTM)</h3>
+                            <p style={{fontStyle: 'italic', color: '#636e72'}}>Информационные технологии • 2 курс</p>
+                            <p style={styles.text}>
+                            Изучаю фундаментальные основы IT, алгоритмы и структуры данных. 
+                            Активно применяю полученные знания в своих пет-проектах.
+                            </p>
+                        </div>
+
+                        <div style={styles.section}>
+                            <h2 style={styles.sectionTitle}>🚀 Текущий фокус</h2>
+                            <div style={styles.highlightBox}>
+                                <p style={styles.text}>
+                                <strong>Веб-разработка:</strong> Прямо сейчас я заострил внимание на создании 
+                                современных и отзывчивых сайтов. Изучаю React, фронтенд-архитектуру и UI/UX.
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* ПРОЕКТЫ */}
+                        <div style={styles.section}>
+                            <h2 style={styles.sectionTitle}>🛠 Мои Проекты</h2>
+                            <div style={styles.grid}>
+                                <div style={styles.projectCard}>
+                                    <div>
+                                        <h3 style={styles.projectTitle}>🎮 Bullet Hell Game</h3>
+                                        <p style={styles.text}>
+                                            Динамичная 2D игра, где игроку нужно уклоняться от огромного количества снарядов.
+                                            Реализована сложная логика спавна врагов и физика движения.
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <span style={styles.tag}>Unity</span>
+                                        <span style={styles.tag}>C#</span>
+                                        <span style={styles.tag}>Game Dev</span>
+                                    </div>
+                                </div>
+                                <div style={styles.projectCard}>
+                                    <div>
+                                        <h3 style={styles.projectTitle}>💧 D&DLiquid Shop</h3>
+                                        <p style={styles.text}>
+                                            Веб-сайт для магазина по продаже жидкостей и электронок.
+                                            Разработан уникальный дизайн, каталог товаров и адаптивная верстка.
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <span style={styles.tag}>HTML/CSS</span>
+                                        <span style={styles.tag}>React</span>
+                                        <span style={styles.tag}>Design</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* --- НОВЫЙ РАЗДЕЛ: ХОББИ --- */}
+                        <div style={styles.section}>
+                            <h2 style={styles.sectionTitle}>⚡ Хобби и Увлечения</h2>
+                            
+                            <div style={styles.hobbyCard}>
+                                <div style={styles.hobbyEmoji}>🛼</div>
+                                <div>
+                                    <h3 style={{margin: '0 0 5px 0', fontSize: '1.2rem'}}>Ролики</h3>
+                                    <p style={{margin: 0, fontSize: '0.95rem', color: '#555'}}>
+                                        Обожаю активный отдых и скорость. Катание на роликах для меня — это лучший способ 
+                                        «проветрить голову» после кодинга и найти вдохновение в городской среде.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div style={styles.hobbyCard}>
+                                <div style={styles.hobbyEmoji}>🍳</div>
+                                <div>
+                                    <h3 style={{margin: '0 0 5px 0', fontSize: '1.2rem'}}>Кулинария</h3>
+                                    <p style={{margin: 0, fontSize: '0.95rem', color: '#555'}}>
+                                        Люблю экспериментировать на кухне так же, как и в коде. Готовка — это творческий процесс, 
+                                        где можно смешивать разные вкусы и получать уникальный результат.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        {}
+
+                        <div style={styles.section}>
+                            <h2 style={styles.sectionTitle}>💻 Интересы и Навыки</h2>
+                            <div style={styles.grid}>
+                                <div style={styles.skillCard}>
+                                <span style={styles.emoji}>🌐</span>
+                                <h3 style={styles.skillTitle}>Web Development</h3>
+                                <p style={styles.skillText}>Создание сайтов и веб-приложений.</p>
+                                </div>
+                                <div style={styles.skillCard}>
+                                <span style={styles.emoji}>🧊</span>
+                                <h3 style={styles.skillTitle}>3D Modeling</h3>
+                                <p style={styles.skillText}>Моделирование объектов и окружения.</p>
+                                </div>
+                                <div style={styles.skillCard}>
+                                <span style={styles.emoji}>🎮</span>
+                                <h3 style={styles.skillTitle}>Game Dev (Unity)</h3>
+                                <p style={styles.skillText}>Разработка игр и интерактивных приложений.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+
+                    <footer style={styles.footer}>
+                        <p>© 2026 Дмитрий. Сделано с помощью React.</p>
+                    </footer>
+                </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<Biography />);
+
+    </script>
+</body>
+</html>
